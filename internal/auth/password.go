@@ -24,13 +24,30 @@ const (
 	argonKeyLen    = 32
 )
 
+// maxConcurrentHashes caps how many argon2id runs are in flight in this process. Each holds argonMemoryKiB
+// (64 MiB), and the sign-in form is public, so without a cap a burst of requests multiplies that until the
+// task runs out of memory. Four keeps the worst case at 256 MiB; further callers wait their turn.
+const maxConcurrentHashes = 4
+
+var (
+	hashSlots  = make(chan struct{}, maxConcurrentHashes)
+	argonIDKey = argon2.IDKey // swapped in tests
+)
+
+// deriveKey runs argon2id (capped by maxConcurrentHashes).
+func deriveKey(password, salt []byte, passes, memory uint32, threads uint8, keyLen uint32) []byte {
+	hashSlots <- struct{}{}
+	defer func() { <-hashSlots }()
+	return argonIDKey(password, salt, passes, memory, threads, keyLen)
+}
+
 // HashPassword returns a PHC-formatted argon2id hash of pw with a fresh random salt.
 func HashPassword(pw string) (string, error) {
 	salt := make([]byte, argonSaltLen)
 	if _, err := rand.Read(salt); err != nil {
 		return "", fmt.Errorf("generate salt: %w", err)
 	}
-	key := argon2.IDKey([]byte(pw), salt, argonTime, argonMemoryKiB, argonThreads, argonKeyLen)
+	key := deriveKey([]byte(pw), salt, argonTime, argonMemoryKiB, argonThreads, argonKeyLen)
 	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s", argon2.Version, argonMemoryKiB, argonTime, argonThreads,
 		base64.RawStdEncoding.EncodeToString(salt), base64.RawStdEncoding.EncodeToString(key)), nil
 }
@@ -63,7 +80,7 @@ func VerifyPassword(hash, pw string) (bool, error) {
 	if err != nil || len(want) == 0 {
 		return false, errors.New("malformed argon2 hash")
 	}
-	got := argon2.IDKey([]byte(pw), salt, passes, memory, threads, uint32(len(want)))
+	got := deriveKey([]byte(pw), salt, passes, memory, threads, uint32(len(want)))
 	return subtle.ConstantTimeCompare(got, want) == 1, nil
 }
 

@@ -38,8 +38,9 @@ func (a *Service) Login(ctx context.Context, username, password, ip, userAgent s
 	if err != nil {
 		return LoginResult{}, err
 	}
+	// No dummy verify here: this branch is taken whatever the username is, so its timing reveals nothing about
+	// an account, and hashing would let a throttled client keep spending the server's memory.
 	if byIP >= a.cfg.LoginMaxPerIP {
-		_, _ = a.verify(dummyHash, password)
 		a.recordFailure(ctx, nil, username, ip)
 		return LoginResult{}, ErrBadCredentials
 	}

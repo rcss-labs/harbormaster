@@ -131,6 +131,19 @@ func TestLogin_PerIPLimit(t *testing.T) {
 	if _, err := svc.Login(ctx, "carol", testPassword, "10.0.0.10", "ua"); err != nil {
 		t.Fatalf("other IP should still work: %v", err)
 	}
+
+	// Once an IP is over the limit the answer no longer depends on the username, so no hash is computed:
+	// a throttled client must not be able to make the server spend 64 MiB per request.
+	hashes := 0
+	svc.verify = func(hash, pw string) (bool, error) { hashes++; return VerifyPassword(hash, pw) }
+	for _, name := range []string{"carol", "nobody"} {
+		if _, err := svc.Login(ctx, name, testPassword, "10.0.0.9", "ua"); !errors.Is(err, ErrBadCredentials) {
+			t.Fatalf("%s from throttled IP = %v, want ErrBadCredentials", name, err)
+		}
+	}
+	if hashes != 0 {
+		t.Fatalf("throttled IP caused %d password hashes, want 0", hashes)
+	}
 }
 
 func TestAuthenticate_IdleAndAbsoluteExpiry(t *testing.T) {

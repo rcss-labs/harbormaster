@@ -83,6 +83,27 @@ func TestLogin_WrongPasswordIsGeneric(t *testing.T) {
 	empty.Body.Close()
 }
 
+// The password form is public and every attempt costs an argon2 hash, so one address gets a bounded burst.
+func TestLogin_RateLimitedPerIP(t *testing.T) {
+	srv, _, _ := newTestServer(t)
+	client := newAPIClient(t, srv)
+	limited := false
+	for range loginBurst + 10 {
+		resp := client.post("/api/auth/login", map[string]string{"username": "ghost", "password": "wrong-password-xx"})
+		if resp.StatusCode == http.StatusTooManyRequests {
+			if code, _ := errorCode(t, resp); code != "rate_limited" {
+				t.Fatalf("code = %q, want rate_limited", code)
+			}
+			limited = true
+			break
+		}
+		resp.Body.Close()
+	}
+	if !limited {
+		t.Fatalf("%d sign-in attempts from one address were all processed, want a 429", loginBurst+10)
+	}
+}
+
 func TestMe_ShapeForAdminAndUser(t *testing.T) {
 	srv, _, st := newTestServer(t)
 	ctx := t.Context()

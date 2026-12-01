@@ -44,7 +44,21 @@ func decodeBody(w http.ResponseWriter, r *http.Request, v any, strict bool) erro
 	return nil
 }
 
+// The per-IP bucket of POST /api/auth/login. Every attempt costs an argon2id hash, so the form is bounded before
+// any work is done; the failure limits in auth.Service still decide who is locked out. Constants, not settings.
+const (
+	rateLogin          = "login"
+	loginBurst         = 20
+	loginPerSecond     = 0.5
+	loginRetryAfterSec = "2"
+)
+
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
+	if !s.allowRate(r.Context(), rateLogin, s.clientIP(r), loginBurst, loginPerSecond) {
+		w.Header().Set("Retry-After", loginRetryAfterSec)
+		s.fail(w, errRateLimited)
+		return
+	}
 	var body struct {
 		Username string `json:"username"`
 		Password string `json:"password"`
