@@ -200,7 +200,7 @@ func (s *Service) ApplyChangeSet(ctx context.Context, subj authz.Subject, key mo
 		if err := validateExistingRevision(ctx, ecsAPI, st, td.Revision); err != nil {
 			return ChangeSetResult{}, err
 		}
-		if err := s.guardExistingRevisionLogs(ctx, subj, key, ecsAPI, live, st.Family, td.Revision); err != nil {
+		if err := s.guardExistingRevision(ctx, subj, key, ecsAPI, live, st.Family, td.Revision); err != nil {
 			return ChangeSetResult{}, err
 		}
 	}

@@ -80,7 +80,7 @@ func (s *Service) Deploy(ctx context.Context, subj authz.Subject, key model.Serv
 		if err != nil {
 			return Rollout{}, err
 		}
-		if err := s.guardExistingRevisionLogs(ctx, subj, key, api, live, family, revision); err != nil {
+		if err := s.guardExistingRevision(ctx, subj, key, api, live, family, revision); err != nil {
 			return Rollout{}, err
 		}
 	}
