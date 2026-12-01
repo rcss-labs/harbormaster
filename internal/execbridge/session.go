@@ -48,6 +48,8 @@ const (
 	CloseIdle        CloseReason = "idle_timeout"
 	CloseMaxDuration CloseReason = "max_duration"
 	CloseSSMError    CloseReason = "ssm_error"
+	// CloseRevoked: the user's session or Terminal permission went away while the terminal was open.
+	CloseRevoked CloseReason = "revoked"
 )
 
 // OpenError says which stage of Open failed: "execute_command", "stream_url", "dial" or "handshake".

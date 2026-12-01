@@ -85,6 +85,7 @@ export function TerminalPanel({ running }: { running: TaskDTO[] }) {
         termRef.current?.write(`${SYS}\r\n\r\nExiting session with sessionId: ${status.session_id ?? ''}.\r\n${RESET}`)
         if (status.reason === 'idle_timeout') sysLine('Disconnected after 20 minutes without input.')
         if (status.reason === 'max_duration') sysLine('Session reached the 4 hour limit.')
+        if (status.reason === 'revoked') sysLine('Your access to this terminal ended.')
       }
     },
     onError: (error: ExecError) => {

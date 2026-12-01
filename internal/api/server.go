@@ -71,7 +71,10 @@ type Server struct {
 	// ExecPingInterval and ExecPingTimeout drive the keepalive ping on the browser socket
 	// (defaults 30s and 15s); a peer that misses one is treated as gone.
 	ExecPingInterval time.Duration
-	ExecPingTimeout  time.Duration
+	// AccessRecheckInterval is how often an open terminal or live log tail re-checks that its session is still
+	// valid and still holds the permission it was opened with (default 30 s).
+	AccessRecheckInterval time.Duration
+	ExecPingTimeout       time.Duration
 	// ExecAllowInsecureStream permits ws:// SSM streams to loopback; only --fake-aws and tests set it.
 	ExecAllowInsecureStream bool
 
@@ -272,6 +275,9 @@ func New(s Server) *Server {
 	}
 	if s.ExecPingInterval <= 0 {
 		s.ExecPingInterval = 30 * time.Second
+	}
+	if s.AccessRecheckInterval <= 0 {
+		s.AccessRecheckInterval = 30 * time.Second
 	}
 	if s.ExecPingTimeout <= 0 {
 		s.ExecPingTimeout = 15 * time.Second
