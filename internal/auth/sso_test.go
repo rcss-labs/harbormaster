@@ -214,18 +214,29 @@ func TestLoginSSO_ExpiredPendingLinkFallsBackToJIT(t *testing.T) {
 	}
 }
 
-func TestLoginSSO_LockedUserRefused(t *testing.T) {
+// The password throttle's lock must not reach SSO: otherwise anyone who can post five wrong passwords
+// for a username keeps that user out of SSO sign-in.
+func TestLoginSSO_PasswordLockDoesNotBlockSSO(t *testing.T) {
 	svc, st := newTestService(t)
 	ctx := context.Background()
 	res, _, err := svc.LoginSSO(ctx, ssoIdentity("n1", "a@example.test"), ssoCfg(), "ip", "ua")
 	if err != nil {
 		t.Fatal(err)
 	}
+	for i := 0; i < 6; i++ {
+		if _, err := svc.Login(ctx, res.User.Username, "wrong-password-x", "10.0.0.7", "ua"); !errors.Is(err, ErrBadCredentials) {
+			t.Fatalf("password login %d = %v", i, err)
+		}
+	}
+	if _, _, err := svc.LoginSSO(ctx, ssoIdentity("n1", "a@example.test"), ssoCfg(), "ip", "ua"); err != nil {
+		t.Fatalf("SSO sign-in after failed password attempts = %v, want success", err)
+	}
+	// A lock set on a user who also has a password (break-glass) stops password sign-in only.
 	if err := st.LockUser(ctx, res.User.ID, time.Now().Add(time.Hour)); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := svc.LoginSSO(ctx, ssoIdentity("n1", "a@example.test"), ssoCfg(), "ip", "ua"); err == nil {
-		t.Fatal("locked user signed in via SSO")
+	if _, _, err := svc.LoginSSO(ctx, ssoIdentity("n1", "a@example.test"), ssoCfg(), "ip", "ua"); err != nil {
+		t.Fatalf("SSO sign-in for a password-locked user = %v, want success", err)
 	}
 }
 
@@ -546,8 +557,8 @@ func TestLogin_PasswordlessUserIsAlwaysWrong(t *testing.T) {
 		_, _ = svc.Login(ctx, "jit", "x", "10.0.0.1", "ua")
 	}
 	after, _ := st.GetUser(ctx, u.ID)
-	if after.LockedUntil == nil {
-		t.Fatal("repeated attempts did not lock the account like wrong passwords do")
+	if after.LockedUntil != nil {
+		t.Fatal("a user with no password was locked by password attempts: there is no password to protect")
 	}
 	if len(auditEntries(t, st, "sign_in_failed")) != 5 {
 		t.Fatal("failures not audited")

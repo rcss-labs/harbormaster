@@ -604,7 +604,8 @@ func TestACS_TestFlowFailureIsStoredAsResult(t *testing.T) {
 	}
 }
 
-func TestACS_LoginFailureUserLocked_AuditedAndCounted(t *testing.T) {
+// A lock left by the password throttle does not refuse an SSO sign-in.
+func TestACS_PasswordLockedUserStillSignsInWithSSO(t *testing.T) {
 	srv, idp, st := newServerWithFakeIdP(t)
 	alex, err := st.CreateSAMLUser(t.Context(), store.NewSAMLUser{
 		Username: "alex", IdPEntityID: idp.EntityID(), ExternalID: "alex" + fakeIdPUserEmailDomain,
@@ -619,15 +620,11 @@ func TestACS_LoginFailureUserLocked_AuditedAndCounted(t *testing.T) {
 	b := newBrowser(t, srv)
 	resp := b.signIn("/api/auth/saml/login", "alex")
 	resp.Body.Close()
-	if resp.Header.Get("Location") != "/login?error=sso_failed" || cookieNamed(resp, "hm_session") != nil {
-		t.Fatalf("ACS = %q", resp.Header.Get("Location"))
+	if strings.Contains(resp.Header.Get("Location"), "error=") || cookieNamed(resp, "hm_session") == nil {
+		t.Fatalf("ACS = %q, want a signed-in redirect", resp.Header.Get("Location"))
 	}
-	entries := auditByAction(t, st, "sso_sign_in_failed")
-	if len(entries) != 1 || entries[0].Details["reason"] != "user_locked" || entries[0].ActorUsername != "sso:alex"+fakeIdPUserEmailDomain {
+	if entries := auditByAction(t, st, "sso_sign_in_failed"); len(entries) != 0 {
 		t.Fatalf("audit = %+v", entries)
-	}
-	if n := countRows(t, st, `select count(*) from login_attempts where username like 'sso:%' and ok = false`); n != 1 {
-		t.Fatalf("login_attempts = %d", n)
 	}
 }
 

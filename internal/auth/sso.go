@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/rcss-labs/harbormaster/internal/saml"
 	"github.com/rcss-labs/harbormaster/internal/store"
@@ -21,7 +20,6 @@ const (
 	ReasonSSOIdentityTaken    = "sso_identity_taken"
 	ReasonLinkUserGone        = "link_user_gone"
 	ReasonLinkUserHasIdentity = "link_user_has_identity"
-	ReasonUserLocked          = "user_locked"
 )
 
 // SSOOutcome says how LoginSSO resolved the identity.
@@ -124,9 +122,6 @@ func (a *Service) loginSSOOnce(ctx context.Context, id saml.Identity, cfg saml.C
 	user, err := a.store.GetUserByExternalID(ctx, cfg.IdPEntityID, id.NameID)
 	switch {
 	case err == nil:
-		if err := refuseLocked(user, now); err != nil {
-			return LoginResult{}, "", false, err
-		}
 		if err := a.store.UpdateSAMLProfile(ctx, user.ID, email, displayName); err != nil {
 			return LoginResult{}, "", errors.Is(err, store.ErrNotFound), err
 		}
@@ -139,9 +134,6 @@ func (a *Service) loginSSOOnce(ctx context.Context, id saml.Identity, cfg saml.C
 	pending, err := a.store.GetUserByPendingLink(ctx, cfg.IdPEntityID, id.NameID, now)
 	switch {
 	case err == nil:
-		if err := refuseLocked(pending, now); err != nil {
-			return LoginResult{}, "", false, err
-		}
 		bound, err := a.store.BindSSOIdentity(ctx, store.BindSSO{
 			UserID: pending.ID, IdPEntityID: cfg.IdPEntityID, ExternalID: id.NameID,
 			ExternalIDFormat: id.NameIDFormat, Email: email, DisplayName: displayName,
@@ -181,13 +173,6 @@ func (a *Service) loginSSOOnce(ctx context.Context, id saml.Identity, cfg saml.C
 		map[string]any{"email": email, "name_id_format": id.NameIDFormat})
 	res, err := a.startSSOSession(ctx, created, id, ip, userAgent, true)
 	return res, SSOCreate, false, err
-}
-
-func refuseLocked(user store.User, now time.Time) error {
-	if user.LockedUntil != nil && user.LockedUntil.After(now) {
-		return ssoFailure(ReasonUserLocked, "user is locked")
-	}
-	return nil
 }
 
 func (a *Service) startSSOSession(ctx context.Context, user store.User, id saml.Identity, ip, userAgent string, jit bool) (LoginResult, error) {
