@@ -309,6 +309,9 @@ func truncateCloseReason(reason string) string {
 	return reason[:cut]
 }
 
+// tailRevokedMessage is the close reason (shown to the user) when access ends while a tail is open.
+const tailRevokedMessage = "Your access to these logs ended."
+
 // tailLogs serves GET /api/services/{serviceId}/logs/tail as a WebSocket.
 // Protocol: client sends {"type":"start","csrf":...} within 5 s; the server answers
 // {"type":"ready","group","prefixes"} then {"type":"lines","items":[...]} batches; the client may send
@@ -385,6 +388,20 @@ func (s *Server) tailLogs(w http.ResponseWriter, r *http.Request) {
 	if err := writeJSONFrame(ctx, conn, map[string]any{"type": "ready", "group": sel.group, "prefixes": sel.prefixes}); err != nil {
 		return
 	}
+
+	// Signing out, deleting the user or taking Logs away ends the tail, not just the next request.
+	stopWatch := s.watchAccess(r, func(ctx context.Context, current authz.Subject) (bool, error) {
+		_, err := s.serviceLogScope(ctx, current, key)
+		var forbidden errLogsForbidden
+		if errors.As(err, &forbidden) || errors.Is(err, store.ErrNotFound) {
+			return false, nil
+		}
+		return err == nil, err
+	}, func() {
+		closeWith(conn, closeForbidden, tailRevokedMessage)
+		cancel()
+	})
+	defer stopWatch()
 
 	// One goroutine reads client frames; any read error (including the client closing) ends the tail.
 	clientGone := make(chan struct{})

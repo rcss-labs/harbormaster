@@ -32,6 +32,7 @@ const (
 	wsCloseIdleTimeout = websocket.StatusCode(4408)
 	wsCloseRefused     = websocket.StatusCode(4409)
 	wsCloseMaxDuration = websocket.StatusCode(4410)
+	wsCloseRevoked     = websocket.StatusCode(4403) // the session or the Terminal permission went away mid-session
 	wsCloseAWSError    = websocket.StatusCode(4502)
 	wsCloseInternal    = websocket.StatusInternalError
 
@@ -292,6 +293,17 @@ func (s *Server) runExec(r *http.Request, sock *execSocket, start execClientMess
 	stopPing := s.pingBrowser(sock, sess)
 	defer stopPing()
 
+	// Signing out, deleting the user or taking Terminal away ends the shell, not just the next request.
+	stopWatch := s.watchAccess(r, func(ctx context.Context, current authz.Subject) (bool, error) {
+		fresh, err := s.Store.TagsSnapshot(ctx)
+		if err != nil {
+			return false, err
+		}
+		taskTag := TaskTag(fresh, task)
+		return authz.Can(current, authz.View, taskTag) && authz.Can(current, authz.Terminal, taskTag), nil
+	}, func() { sess.Close(execbridge.CloseRevoked) })
+	defer stopWatch()
+
 	// Browser -> session; any read error means the browser is gone or misbehaving.
 	s.pumpBrowserInput(ctx, sock, sess)
 	sess.Close(execbridge.CloseByClient)
@@ -369,6 +381,8 @@ func (s *Server) pumpSessionEvents(sock *execSocket, sess *execbridge.Session) e
 				sock.close(wsCloseIdleTimeout, status)
 			case execbridge.CloseMaxDuration:
 				sock.close(wsCloseMaxDuration, status)
+			case execbridge.CloseRevoked:
+				sock.close(wsCloseRevoked, status)
 			case execbridge.CloseSSMError:
 				if ev.Err != nil {
 					s.log().Warn("exec: ssm session failed", "session", sess.ID(), "error", ev.Err)

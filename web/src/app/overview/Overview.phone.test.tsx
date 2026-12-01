@@ -34,7 +34,7 @@ describe('Overview on a phone', () => {
     const strip = await screen.findByRole('list', {
       name: 'Estate key figures',
     })
-    expect(strip.style.gridTemplateColumns).toBe('repeat(3, minmax(0, 1fr))')
+    expect(strip.style.gridTemplateColumns).toBe('repeat(3, minmax(0px, 1fr))')
     expect(within(strip).getByRole('link', { name: /Services/ })).toHaveAttribute('href', '/services?view=problems')
   })
 

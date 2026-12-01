@@ -42,7 +42,7 @@ describe('LineChart marker labels', () => {
 
   it('anchors a label near the left edge inward', () => {
     const { getByText } = render(0.02)
-    expect(getByText('deploy').style.transform).toBe('translateX(0)')
+    expect(getByText('deploy').style.transform).toBe('translateX(0px)')
   })
 
   it('centres a label away from the edges', () => {

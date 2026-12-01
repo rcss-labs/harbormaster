@@ -39,7 +39,7 @@ describe('KpiStrip on phones', () => {
     )
     const strip = screen.getByRole('list', { name: 'Totals' })
     expect(strip.className).toContain('phone')
-    expect(strip.style.gridTemplateColumns).toBe('repeat(3, minmax(0, 1fr))')
+    expect(strip.style.gridTemplateColumns).toBe('repeat(3, minmax(0px, 1fr))')
   })
 
   it('keeps the item count as columns on desktop', () => {
@@ -51,7 +51,7 @@ describe('KpiStrip on phones', () => {
         <KpiStrip label="Totals" items={items} />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('list', { name: 'Totals' }).style.gridTemplateColumns).toBe('repeat(4, minmax(0, 1fr))')
+    expect(screen.getByRole('list', { name: 'Totals' }).style.gridTemplateColumns).toBe('repeat(4, minmax(0px, 1fr))')
   })
 })
 

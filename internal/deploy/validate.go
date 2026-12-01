@@ -99,6 +99,13 @@ func validateCanonical(base, draft Definition, admin bool, accountID string) err
 	if admin {
 		return nil
 	}
+	return validateNonAdminChanges(base, draft, accountID)
+}
+
+// validateNonAdminChanges holds what a non-admin may not change relative to the deployed definition: roles,
+// what the execution role fetches, host access, secrets and log destinations. It applies to a new draft and
+// to an existing revision alike, since either becomes what the service runs.
+func validateNonAdminChanges(base, draft Definition, accountID string) error {
 	if draft["taskRoleArn"] != base["taskRoleArn"] || draft["executionRoleArn"] != base["executionRoleArn"] {
 		return invalid("Changing roles needs a global admin")
 	}
@@ -605,10 +612,11 @@ func duplicateContainerName(containers []any) string {
 	return ""
 }
 
-// guardExistingRevisionLogs stops a non-admin from rolling the service onto an existing revision
-// that sends logs somewhere the deployed revision does not: that revision may have been registered
-// by an admin or by Terraform, and deploying it would expose its log destination like a new draft.
-func (s *Service) guardExistingRevisionLogs(ctx context.Context, subj authz.Subject, key model.ServiceKey, ecsAPI ECSClient, live ecstypes.Service, family string, revision int) error {
+// guardExistingRevision stops a non-admin from rolling the service onto an existing revision that differs
+// from the deployed one in something only an admin may change (roles, host access, secrets, what the
+// execution role fetches, log destinations): that revision may have been registered by an admin or by
+// Terraform, and deploying it would hand over those settings just as a new draft would.
+func (s *Service) guardExistingRevision(ctx context.Context, subj authz.Subject, key model.ServiceKey, ecsAPI ECSClient, live ecstypes.Service, family string, revision int) error {
 	if subj.Admin {
 		return nil
 	}
@@ -628,5 +636,5 @@ func (s *Service) guardExistingRevisionLogs(ctx context.Context, subj authz.Subj
 	if err != nil {
 		return err
 	}
-	return validateLogDestinations(deployed.Definition, target)
+	return validateNonAdminChanges(deployed.Definition, target, key.AccountID)
 }

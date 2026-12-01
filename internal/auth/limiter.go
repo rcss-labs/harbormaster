@@ -38,8 +38,9 @@ func (a *Service) Login(ctx context.Context, username, password, ip, userAgent s
 	if err != nil {
 		return LoginResult{}, err
 	}
+	// No dummy verify here: this branch is taken whatever the username is, so its timing reveals nothing about
+	// an account, and hashing would let a throttled client keep spending the server's memory.
 	if byIP >= a.cfg.LoginMaxPerIP {
-		_, _ = a.verify(dummyHash, password)
 		a.recordFailure(ctx, nil, username, ip)
 		return LoginResult{}, ErrBadCredentials
 	}
@@ -63,7 +64,9 @@ func (a *Service) Login(ctx context.Context, username, password, ip, userAgent s
 
 	if !a.verifyPassword(user, password) {
 		a.recordFailure(ctx, &user, username, ip)
-		if byUser+1 >= a.cfg.LoginMaxPerUser {
+		// The lock protects a password from guessing. A user without one has nothing to guess, and locking them
+		// would only let anyone who knows the username disturb the account.
+		if user.HasPassword() && byUser+1 >= a.cfg.LoginMaxPerUser {
 			if err := a.store.LockUser(ctx, user.ID, now.Add(a.cfg.LoginWindow)); err != nil {
 				return LoginResult{}, err
 			}
