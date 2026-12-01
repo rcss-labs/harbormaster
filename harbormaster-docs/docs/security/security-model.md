@@ -19,6 +19,8 @@ Harbormaster can deploy to and open shells in production tasks in every connecte
 - A binding cookie must match the request, so a response that arrives in another browser is refused.
 - The service-provider private key is stored encrypted in the database. SAML messages, certificate PEM and private keys are never written to logs.
 - While SSO is on, only break-glass admin accounts can sign in with a password.
+- The password form's failure lockout applies to password sign-in only. It never blocks an SSO sign-in, and an account without a password is never locked, so nobody can lock SSO users out by guessing passwords for their usernames.
+- The password form is rate limited per client address (a burst of 20, then one attempt every 2 seconds; further attempts get `429`). An address that is over its failure limit is refused without hashing the password, and the number of password hashes computed at once is capped, so the form cannot be used to exhaust the server's memory.
 
 Setup steps are in [Single sign-on](../install/single-sign-on.md).
 
@@ -49,9 +51,9 @@ Every API endpoint and every WebSocket checks permission on the server. Nothing 
 
 - Permissions are granted on tags. A user holds a permission set on each tag: View, Logs, Operate, Deploy, Edit, Terminal, and Accept risk (which no preset includes). Global admins hold all of them.
 - List endpoints filter results by what the caller may see. The IDs of resources the caller cannot see answer 404, not 403, so their existence is not disclosed.
-- The terminal and live-log WebSockets check the session cookie and the request `Origin` before the upgrade (same host or the configured base URL's host; anything else gets 403), then check the specific permission on the service.
+- The terminal and live-log WebSockets check the session cookie and the request `Origin` before the upgrade (same host or the configured base URL's host; anything else gets 403), then check the specific permission on the service. While the socket stays open, the session and that permission are checked again every 30 seconds: signing out, deleting the user or removing the permission ends an open terminal or live tail, and the terminal's close is recorded in the operations log with the reason `revoked`.
 - Notification routes and account administration are global-admin only.
-- Task definition fields that can reach the container host are admin-only. Non-admins can keep or remove them relative to the deployed revision but cannot add or change them. A rejected draft returns 422 and registers nothing. See [Users, tags and permissions](../guides/users-tags-permissions.md) and the [permissions reference](../reference/permissions.md).
+- Task definition fields that can reach the container host are admin-only. Non-admins can keep or remove them relative to the deployed revision but cannot add or change them. A rejected draft returns 422 and registers nothing. The same rules apply when a non-admin deploys a revision that already exists: a revision that differs from the deployed one in roles, host access, secrets or log destinations needs a global admin. See [Users, tags and permissions](../guides/users-tags-permissions.md) and the [permissions reference](../reference/permissions.md).
 - The image scan gate before deploy is enforced on the server, not in the browser.
 
 ## Audit
