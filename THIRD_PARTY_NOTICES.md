@@ -226,10 +226,10 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/crewjam/saml
 
-- Version: v0.5.2
+- Version: v0.6.3
 - Licence: BSD-2-Clause
 - Copyright: Copyright (c) 2015, Ross Kinder
-- Source: https://github.com/crewjam/saml (licence file: `LICENSE` at tag v0.5.2)
+- Source: https://github.com/crewjam/saml (licence file: `LICENSE` at tag v0.6.3)
 
 ### github.com/russellhaering/goxmldsig
 

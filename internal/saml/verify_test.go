@@ -198,9 +198,20 @@ func TestVerify_RejectsMultipleAssertions(t *testing.T) {
 
 // Signature wrapping: the Response signature is removed so only the first
 // assertion's own signature is valid, and an unsigned attacker assertion is
-// added. crewjam alone accepts this (see TestCrewjamBaseline_*); we must not.
+// added. crewjam up to v0.5 accepted this (see TestCrewjamBaseline_*); we must
+// not, with the library layer (v0.6 refuses itself) or without it.
 func TestVerify_RejectsInjectedUnsignedAssertion(t *testing.T) {
-	h := newHarness(t)
+	for _, lenient := range []bool{false, true} {
+		h := newHarness(t)
+		if lenient {
+			h.v.SetFirstLayerForTest(lenientLayer())
+		}
+		rejectsInjectedUnsignedAssertion(t, h)
+	}
+}
+
+func rejectsInjectedUnsignedAssertion(t *testing.T, h *harness) {
+	t.Helper()
 	for _, evilFirst := range []bool{false, true} {
 		b64 := mutate(t, h.respond(fakeidp.Tamper{}), func(root *etree.Element) {
 			if sig := root.FindElement("./Signature"); sig != nil {
@@ -233,10 +244,12 @@ func TestVerify_RejectsInjectedAssertionInSignedResponse(t *testing.T) {
 	h.wantReason(b64, saml.ReasonInvalidSignature)
 }
 
-// Canary for the library assumption: crewjam v0.5.1 returns the first valid
-// assertion and does NOT reject a second one. If this starts failing, crewjam
-// changed and the multiple_assertions pre-check should be re-evaluated.
-func TestCrewjamBaseline_AcceptsSecondUnsignedAssertion(t *testing.T) {
+// Canary for the library assumption: crewjam up to v0.5 returned the first
+// valid assertion and did NOT reject a second one; v0.6 refuses an unsigned
+// Response that holds more than one assertion. The multiple_assertions check
+// in the second layer stays regardless (TestVerify_RejectsInjectedUnsignedAssertion
+// runs it with a lenient first layer). If this starts failing, crewjam loosened again.
+func TestCrewjamBaseline_RejectsSecondUnsignedAssertion(t *testing.T) {
 	h := newHarness(t)
 	b64 := mutate(t, h.respond(fakeidp.Tamper{}), func(root *etree.Element) {
 		root.RemoveChild(root.FindElement("./Signature"))
@@ -253,8 +266,8 @@ func TestCrewjamBaseline_AcceptsSecondUnsignedAssertion(t *testing.T) {
 				X509Certificates: []crewjam.X509Certificate{{Data: base64.StdEncoding.EncodeToString(h.cfg.IdPCerts[0].Raw)}}}}}},
 		}}}},
 	}}
-	if _, err := sp.ParseXMLResponse(raw, []string{h.reqID}, *acs); err != nil {
-		t.Fatalf("crewjam now rejects a second unsigned assertion: %v", err)
+	if _, err := sp.ParseXMLResponse(raw, []string{h.reqID}, *acs); err == nil {
+		t.Fatal("crewjam accepts a second unsigned assertion again")
 	}
 }
 

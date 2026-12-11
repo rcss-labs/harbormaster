@@ -341,6 +341,9 @@ func (s *Server) Response(authnRequestXML []byte, user, acsURL string, t Tamper)
 	}
 
 	now := s.now()
+	// crewjam 0.6 stamps assertions from IdentityProvider.Clock, not from
+	// IdpAuthnRequest.Now, so both are set to the injected time.
+	idp.Clock = dsig.NewFakeClockAt(now)
 	spDescriptor := crewjam.SPSSODescriptor{
 		AssertionConsumerServices: []crewjam.IndexedEndpoint{{Binding: crewjam.HTTPPostBinding, Location: acsURL, Index: 0}},
 	}

@@ -10,8 +10,11 @@ import (
 	"github.com/rcss-labs/harbormaster/internal/saml/fakeidp"
 )
 
-// crewjam reads IssueInstant and Issuer namespace-blind with the last match
-// winning, so both are read from the assertion namespace by Harbormaster.
+// Harbormaster reads IssueInstant and Issuer from the assertion namespace.
+// crewjam v0.5 read them namespace-blind with the last match winning; v0.6
+// ignores a prefixed IssueInstant and refuses the old assertion itself. The
+// second layer's own refusal is covered by
+// TestVerify_SecondLayerCatchesNamespaceBlindLibrary.
 func TestVerify_IssuerAndIssueInstantReadFromAssertionNamespace(t *testing.T) {
 	old := func(el *etree.Element) {
 		el.CreateAttr("IssueInstant", time.Now().Add(-30*time.Minute).UTC().Format(time.RFC3339))
@@ -22,7 +25,7 @@ func TestVerify_IssuerAndIssueInstantReadFromAssertionNamespace(t *testing.T) {
 				old(el)
 				el.CreateAttr("xmlns:x", foreignNS)
 				el.CreateAttr("x:IssueInstant", time.Now().UTC().Format(time.RFC3339))
-			}})), saml.ReasonValidatorDisagreement)
+			}})), saml.ReasonExpired)
 		})
 	})
 	t.Run("old_assertion_control", func(t *testing.T) {
