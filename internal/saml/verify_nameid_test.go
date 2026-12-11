@@ -158,11 +158,15 @@ func TestVerify_NameIDNamespaceHandling(t *testing.T) {
 			s := subjectOf(el)
 			s.InsertChildAt(kids(s, "NameID")[0].Index()+1, samlEl("NameID", "admin@example.test"))
 		}, reason: saml.ReasonNoNameID},
+		// crewjam v0.6 reads attributes in the null namespace only, so a
+		// prefixed Format is ignored by both layers and the real (email) Format
+		// is kept. TestVerify_SecondLayerCatchesNamespaceBlindLibrary covers a
+		// library that would read it.
 		{name: "foreign_prefixed_format_attribute", edit: func(el *etree.Element) {
 			n := kids(subjectOf(el), "NameID")[0]
 			n.CreateAttr("xmlns:x", foreignNS)
 			n.CreateAttr("x:Format", persistentID)
-		}, reason: saml.ReasonValidatorDisagreement},
+		}},
 		{name: "two_subjects", edit: func(el *etree.Element) {
 			s := subjectOf(el)
 			el.InsertChildAt(s.Index()+1, s.Copy())
@@ -337,23 +341,31 @@ func TestVerify_SubjectConfirmationReadFromAssertionNamespace(t *testing.T) {
 			d := scd(el)
 			d.Parent().InsertChildAt(d.Index()+1, d.Copy())
 		}, reason: saml.ReasonRecipient},
-		"foreign_prefixed_recipient_overrides": {edit: func(el *etree.Element) {
+		// crewjam v0.6 ignores the prefixed attribute, as we do: the real
+		// Recipient is the ACS URL, so the response is accepted.
+		"foreign_prefixed_recipient_ignored": {edit: func(el *etree.Element) {
 			d := scd(el)
 			d.CreateAttr("xmlns:x", foreignNS)
 			d.CreateAttr("x:Recipient", "https://evil.example/api/auth/saml/acs")
-		}, reason: saml.ReasonRecipient}, // crewjam reads the prefixed attribute and refuses itself
+		}},
+		// crewjam v0.6 sees no Recipient and refuses itself.
 		"recipient_only_as_foreign_prefixed_attribute": {edit: func(el *etree.Element) {
 			d := scd(el)
 			v := d.SelectAttrValue("Recipient", "")
 			d.RemoveAttr("Recipient")
 			d.CreateAttr("xmlns:x", foreignNS)
 			d.CreateAttr("x:Recipient", v)
-		}, reason: saml.ReasonValidatorDisagreement}, // crewjam accepts the prefixed attribute; we do not
+		}, reason: saml.ReasonRecipient},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
 			eachShape(t, func(t *testing.T, h *harness, tm func(fakeidp.Tamper) fakeidp.Tamper) {
-				h.wantReason(h.respond(tm(fakeidp.Tamper{EditAssertion: c.edit})), c.reason)
+				b64 := h.respond(tm(fakeidp.Tamper{EditAssertion: c.edit}))
+				if c.reason == "" {
+					wantAlex(t, h, b64)
+					return
+				}
+				h.wantReason(b64, c.reason)
 			})
 		})
 	}
@@ -443,4 +455,43 @@ func TestVerify_AttributesAndAuthnStatementReadFromAssertionNamespace(t *testing
 			el.AddChild(f)
 		}}))
 	})
+}
+
+// The cases above that crewjam v0.6 now settles itself, replayed with the
+// library layer replaced by encoding/xml, which (like crewjam v0.5) matches
+// attributes by local name with the last one winning. The second layer must
+// still refuse each of them on its own.
+func TestVerify_SecondLayerCatchesNamespaceBlindLibrary(t *testing.T) {
+	foreignAttr := func(el *etree.Element, name, value string) {
+		el.CreateAttr("xmlns:x", foreignNS)
+		el.CreateAttr("x:"+name, value)
+	}
+	scd := func(el *etree.Element) *etree.Element {
+		return kids(kids(subjectOf(el), "SubjectConfirmation")[0], "SubjectConfirmationData")[0]
+	}
+	cases := map[string]func(el *etree.Element){
+		"foreign_issue_instant_refreshes_an_old_assertion": func(el *etree.Element) {
+			el.CreateAttr("IssueInstant", time.Now().Add(-30*time.Minute).UTC().Format(time.RFC3339))
+			foreignAttr(el, "IssueInstant", time.Now().UTC().Format(time.RFC3339))
+		},
+		"foreign_prefixed_nameid_format": func(el *etree.Element) {
+			foreignAttr(kids(subjectOf(el), "NameID")[0], "Format", persistentID)
+		},
+		"foreign_prefixed_recipient_overrides": func(el *etree.Element) {
+			foreignAttr(scd(el), "Recipient", "https://evil.example/api/auth/saml/acs")
+		},
+		"recipient_only_as_foreign_prefixed_attribute": func(el *etree.Element) {
+			d := scd(el)
+			v := d.SelectAttrValue("Recipient", "")
+			d.RemoveAttr("Recipient")
+			foreignAttr(d, "Recipient", v)
+		},
+	}
+	for name, edit := range cases {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t)
+			h.v.SetFirstLayerForTest(lenientLayer())
+			h.wantReason(h.respond(fakeidp.Tamper{EditAssertion: edit}), saml.ReasonValidatorDisagreement)
+		})
+	}
 }

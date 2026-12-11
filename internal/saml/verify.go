@@ -7,12 +7,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"regexp"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/beevik/etree"
 	crewjam "github.com/crewjam/saml"
+	dsig "github.com/russellhaering/goxmldsig"
 )
 
 const (
@@ -56,10 +57,6 @@ type Verifier struct {
 	// firstLayer replaces the crewjam layer in tests.
 	firstLayer func(raw []byte) (*crewjam.Assertion, error)
 }
-
-// crewjam reads its clock from the package variable crewjam.TimeNow, so calls
-// are serialised while it points at VerifyInput.Now.
-var crewjamMu sync.Mutex
 
 func (v *Verifier) skew() time.Duration {
 	switch {
@@ -207,14 +204,13 @@ func (v *Verifier) libraryParse(raw []byte, root *etree.Element, in VerifyInput,
 	return nil, lastErr
 }
 
+// parseWithClock runs the library at VerifyInput.Now. The ServiceProvider's own
+// Clock drives every time check in crewjam (IssueInstant, Conditions,
+// SubjectConfirmationData and IdP certificate validity during signature
+// validation), so no package-level state is touched and calls run concurrently.
 func parseWithClock(sp *crewjam.ServiceProvider, raw []byte, in VerifyInput) (*crewjam.Assertion, error) {
-	acs := sp.AcsURL
-	crewjamMu.Lock()
-	defer crewjamMu.Unlock()
-	prev := crewjam.TimeNow
-	crewjam.TimeNow = func() time.Time { return in.Now.UTC() }
-	defer func() { crewjam.TimeNow = prev }()
-	return sp.ParseXMLResponse(raw, []string{in.RequestID}, acs)
+	sp.Clock = dsig.NewFakeClockAt(in.Now.UTC())
+	return sp.ParseXMLResponse(raw, []string{in.RequestID}, sp.AcsURL)
 }
 
 func (v *Verifier) spEntityID() string {
@@ -241,13 +237,19 @@ func (v *Verifier) idpMetadata() *crewjam.EntityDescriptor {
 	}
 }
 
-// mapLibraryError turns crewjam's private error text into a reason code.
-// crewjam returns plain strings, so this is substring matching; the table is
-// ordered most specific first. Anything unrecognised is ReasonInvalidSignature
+// mapLibraryError turns crewjam's private error into a reason code. The
+// message decides first, because crewjam's error kinds are coarser than our
+// reasons (ErrDestinationMismatch covers both Destination and Recipient,
+// ErrMissingElement covers NameID and AuthnStatement); the table is ordered
+// most specific first. A message the table does not know falls back to the
+// error kind crewjam attached (errors.Is), then to ReasonInvalidSignature
 // when it mentions the signature and ReasonMalformed otherwise.
 //
 //	ErrBadStatus                                  idp_status
 //	"signature element not present"               unsigned
+//	"must contain exactly one Assertion" (n > 1)  multiple_assertions
+//	"Subject has no BaseID, NameID"               no_nameid
+//	"has no AuthnStatement"                       no_authn_statement
 //	"failed to decrypt"                           decrypt_failed
 //	"`Destination` does not match"                destination
 //	"`InResponseTo` does not match",
@@ -278,6 +280,12 @@ func mapLibraryError(err error) *Error {
 	switch {
 	case strings.Contains(lower, "signature element not present"):
 		reason = ReasonUnsigned
+	case multipleAssertionsMessage.MatchString(msg):
+		reason = ReasonMultipleAssertions
+	case strings.Contains(msg, "Subject has no BaseID, NameID"):
+		reason = ReasonNoNameID
+	case strings.Contains(msg, "has no AuthnStatement"):
+		reason = ReasonNoAuthnStatement
 	case strings.Contains(lower, "failed to decrypt"):
 		reason = ReasonDecryptFailed
 	case strings.Contains(msg, "`Destination`"):
@@ -294,10 +302,38 @@ func mapLibraryError(err error) *Error {
 		reason = ReasonNotYetValid
 	case strings.Contains(lower, "expired"):
 		reason = ReasonExpired
-	case strings.Contains(lower, "signature"), strings.Contains(lower, "digest"), strings.Contains(lower, "certificate"):
-		reason = ReasonInvalidSignature
+	default:
+		reason = libraryErrorKind(err, lower)
 	}
 	return &Error{Reason: reason, Err: errors.New(sanitizeLibraryMessage(msg))}
+}
+
+// multipleAssertionsMessage is crewjam's refusal of an unsigned Response that
+// does not hold exactly one assertion; only a count above one is ours to name.
+var multipleAssertionsMessage = regexp.MustCompile("must contain exactly one Assertion or EncryptedAssertion, not ([2-9]|[1-9][0-9]+)$")
+
+// libraryErrorKind maps the error kinds crewjam attaches (since v0.6) for
+// messages mapLibraryError does not recognise.
+func libraryErrorKind(err error, lower string) string {
+	switch {
+	case errors.Is(err, crewjam.ErrDecryptionFailed):
+		return ReasonDecryptFailed
+	case errors.Is(err, crewjam.ErrInvalidSignature):
+		return ReasonInvalidSignature
+	case errors.Is(err, crewjam.ErrIssuerMismatch):
+		return ReasonIssuer
+	case errors.Is(err, crewjam.ErrRequestIDMismatch):
+		return ReasonInResponseTo
+	case errors.Is(err, crewjam.ErrAudienceMismatch):
+		return ReasonAudience
+	case errors.Is(err, crewjam.ErrNotYetValid):
+		return ReasonNotYetValid
+	case errors.Is(err, crewjam.ErrExpired):
+		return ReasonExpired
+	case strings.Contains(lower, "signature"), strings.Contains(lower, "digest"), strings.Contains(lower, "certificate"):
+		return ReasonInvalidSignature
+	}
+	return ReasonMalformed
 }
 
 // sanitizeLibraryMessage keeps log lines short; crewjam messages carry URLs and
