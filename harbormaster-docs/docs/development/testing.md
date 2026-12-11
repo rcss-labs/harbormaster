@@ -28,7 +28,7 @@ This page lists Harbormaster's test suites, what each needs, and how to run them
 ### Details
 
 - **Unit tests.** `make test` runs `go test ./...` with a 30-minute timeout, then Vitest for `web/`.
-- **Postgres.** `make test-db` starts `hm-test-pg` (`postgres:16.4-alpine`, port 54329). Tests that need a database skip when `HM_TEST_DATABASE_URL` is unset.
+- **Postgres.** `make test-db` starts `hm-test-pg` (`postgres:16.16-alpine`, port 54329). Tests that need a database skip when `HM_TEST_DATABASE_URL` is unset.
 - **KV.** `make test-kv` starts one Valkey and one Redis container at the oldest versions the store layer supports (pinned in `tools/kv-images.txt`). Store tests run against every URL in `HM_TEST_KV_URLS`.
 - **End-to-end.** `make e2e` builds the binary, recreates the `hm_e2e` schema, and runs the Playwright specs against `serve --fake-aws`. Failed-run artifacts are copied to `web/test-results-failed/<time>`.
 - **Split smoke.** `tools/split-smoke.sh` starts web, two pollers and the coordinator as real processes with a private Valkey or Redis container. It checks health, leases, a kick crossing processes, live focus, the snapshot cache, a poller takeover and a store outage. It exits 1 and names the first check that failed.

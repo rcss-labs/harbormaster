@@ -35,7 +35,7 @@ test-db:
 		docker start hm-test-pg && \
 		echo "hm-test-pg already exists; reusing it (check its port/credentials with: docker port hm-test-pg)"; \
 	else \
-		docker run -d --name hm-test-pg -e POSTGRES_PASSWORD=hm -p 54329:5432 postgres:16.4-alpine && \
+		docker run -d --name hm-test-pg -e POSTGRES_PASSWORD=hm -p 54329:5432 postgres:16.16-alpine && \
 		echo "export HM_TEST_DATABASE_URL=postgres://postgres:hm@127.0.0.1:54329/postgres?sslmode=disable"; \
 	fi
 

@@ -3,8 +3,8 @@
 # The web and Go stages run on the build host's native platform and cross-compile, so building for
 # another architecture needs no emulation; only the final distroless stage is for the target platform.
 
-# node:26.13.0-alpine3.24
-FROM --platform=$BUILDPLATFORM node:26.13.0-alpine3.24@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS web-build
+# node:26.15.0-alpine3.24
+FROM --platform=$BUILDPLATFORM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS web-build
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -12,8 +12,8 @@ COPY web/ ./
 # vite.config.ts writes to ../internal/web/dist, i.e. /src/internal/web/dist
 RUN npm run build
 
-# golang:1.27.4-alpine3.24
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS go-build
+# golang:1.27.5-alpine3.24
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968 AS go-build
 ARG VERSION=dev
 ARG COMMIT=none
 ARG TARGETARCH
