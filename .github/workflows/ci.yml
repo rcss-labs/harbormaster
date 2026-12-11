@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -47,7 +47,7 @@ jobs:
     # Image tags must match `make test-db` and tools/kv-images.txt; the first step fails if they drift.
     services:
       postgres:
-        image: postgres:16.4-alpine
+        image: postgres:16.16-alpine
         env:
           POSTGRES_PASSWORD: hm
         ports: ["5432:5432"]
@@ -68,14 +68,14 @@ jobs:
         run: |
           set -euo pipefail
           status=0
-          for image in $(grep -v '^#' tools/kv-images.txt | awk '{print $3}') postgres:16.4-alpine; do
+          for image in $(grep -v '^#' tools/kv-images.txt | awk '{print $3}') postgres:16.16-alpine; do
             if ! grep -q "image: ${image}\$" .github/workflows/ci.yml; then
               echo "::error::${image} is pinned for local tests but is not a service image in .github/workflows/ci.yml"
               status=1
             fi
           done
-          if ! grep -q 'postgres:16.4-alpine' Makefile; then
-            echo "::error::the Makefile test-db target no longer uses postgres:16.4-alpine; update ci.yml to match"
+          if ! grep -q 'postgres:16.16-alpine' Makefile; then
+            echo "::error::the Makefile test-db target no longer uses postgres:16.16-alpine; update ci.yml to match"
             status=1
           fi
           exit "$status"
@@ -103,7 +103,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -136,7 +136,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:16.4-alpine
+        image: postgres:16.16-alpine
         env:
           POSTGRES_PASSWORD: hm
         ports: ["5432:5432"]
@@ -149,7 +149,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm

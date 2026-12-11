@@ -273,18 +273,18 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/modelcontextprotocol/go-sdk
 
-- Version: v1.8.0
+- Version: v1.9.1
 - Licence: Apache-2.0 for new contributions and relicensed code; MIT for older contributions not yet relicensed (the project is moving from MIT to Apache-2.0; both texts are in its `LICENSE`)
 - Copyright: Copyright (c) 2024-2025 Model Context Protocol a Series of LF Projects, LLC.
-- Source: https://github.com/modelcontextprotocol/go-sdk (licence file: `LICENSE` at tag v1.8.0)
+- Source: https://github.com/modelcontextprotocol/go-sdk (licence file: `LICENSE` at tag v1.9.1)
 - Note: the MCP protocol library of the `harbormaster-mcp` gateway; imported only by `internal/mcpgw`. The modules below are linked into that binary through it.
 
 ### github.com/google/jsonschema-go
 
-- Version: v0.4.3
+- Version: v0.4.4
 - Licence: MIT
 - Copyright: Copyright (c) 2025 JSON Schema Go Project Authors
-- Source: https://github.com/google/jsonschema-go (licence file: `LICENSE` at tag v0.4.3)
+- Source: https://github.com/google/jsonschema-go (licence file: `LICENSE` at tag v0.4.4)
 - Note: dependency of modelcontextprotocol/go-sdk.
 
 ### github.com/segmentio/encoding
@@ -297,10 +297,10 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/segmentio/asm
 
-- Version: v1.1.3
+- Version: v1.2.1
 - Licence: MIT
 - Copyright: Copyright (c) 2021 Segment
-- Source: https://github.com/segmentio/asm (licence file: `LICENSE` at tag v1.1.3)
+- Source: https://github.com/segmentio/asm (licence file: `LICENSE` at tag v1.2.1)
 - Note: dependency of segmentio/encoding.
 
 ### github.com/yosida95/uritemplate/v3
@@ -345,17 +345,17 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/openai/openai-go/v3
 
-- Version: v3.106.0
+- Version: v3.111.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
-- Source: https://github.com/openai/openai-go (licence file: `LICENSE` at tag v3.106.0)
+- Source: https://github.com/openai/openai-go (licence file: `LICENSE` at tag v3.111.0)
 - Note: the OpenAI provider of the agent (`internal/agent/provider/openai`).
 
 ### google.golang.org/genai
 
-- Version: v1.79.1
+- Version: v1.82.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Copyright 2024 and 2026 Google LLC
-- Source: https://github.com/googleapis/go-genai (licence file: `LICENSE` at tag v1.79.1)
+- Source: https://github.com/googleapis/go-genai (licence file: `LICENSE` at tag v1.82.0)
 - Note: the Google provider of the agent (`internal/agent/provider/google`).
 
 ### github.com/aws/aws-sdk-go-v2 and its sub-modules
@@ -383,10 +383,10 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/aws/smithy-go
 
-- Version: v1.28.9
+- Version: v1.29.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. (from the NOTICE, copied at `third_party/licenses/smithy-go-NOTICE.txt`)
-- Source: https://github.com/aws/smithy-go (licence file: `LICENSE` at tag v1.28.9)
+- Source: https://github.com/aws/smithy-go (licence file: `LICENSE` at tag v1.29.0)
 - Note: dependency of the AWS SDK modules above.
 
 ### cloud.google.com/go, cloud.google.com/go/auth and cloud.google.com/go/compute/metadata
@@ -407,33 +407,33 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/googleapis/gax-go/v2
 
-- Version: v2.17.0
+- Version: v2.27.1
 - Licence: BSD-3-Clause
 - Copyright: Copyright 2016, Google Inc.
-- Source: https://github.com/googleapis/gax-go (licence file: `LICENSE` at tag v2.17.0)
+- Source: https://github.com/googleapis/gax-go (licence file: `LICENSE` at tag v2.27.1)
 - Note: dependency of the Google Cloud modules.
 
 ### google.golang.org/genproto/googleapis/rpc
 
-- Version: v0.0.0-20260526163538-3dc84a4a5aaa
+- Version: v0.0.0-20261208174415-ec42e8b014cb
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Source: https://github.com/googleapis/go-genproto (licence file: `LICENSE` at the pinned commit)
 - Note: dependency of google.golang.org/grpc.
 
 ### google.golang.org/grpc
 
-- Version: v1.83.1
+- Version: v1.85.1
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Copyright 2014 gRPC authors. (from the NOTICE, copied at `third_party/licenses/grpc-NOTICE.txt`)
-- Source: https://github.com/grpc/grpc-go (licence file: `LICENSE` at tag v1.83.1)
+- Source: https://github.com/grpc/grpc-go (licence file: `LICENSE` at tag v1.85.1)
 - Note: dependency of the Google Cloud modules.
 
 ### google.golang.org/protobuf
 
-- Version: v1.36.11
+- Version: v1.36.12
 - Licence: BSD-3-Clause
 - Copyright: Copyright (c) 2018 The Go Authors.
-- Source: https://github.com/protocolbuffers/protobuf-go (licence file: `LICENSE` at tag v1.36.11)
+- Source: https://github.com/protocolbuffers/protobuf-go (licence file: `LICENSE` at tag v1.36.12)
 
 ### github.com/google/uuid
 
@@ -467,18 +467,18 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/gorilla/websocket
 
-- Version: v1.5.3
+- Version: v1.5.4-0.20250319132907-e064f32e3674
 - Licence: BSD-2-Clause
 - Copyright: Copyright (c) 2013 The Gorilla WebSocket Authors.
-- Source: https://github.com/gorilla/websocket (licence file: `LICENSE` at tag v1.5.3)
+- Source: https://github.com/gorilla/websocket (licence file: `LICENSE` at commit e064f32e3674)
 - Note: dependency of google.golang.org/genai.
 
 ### github.com/coder/websocket
 
-- Version: v1.8.15
+- Version: v1.8.16
 - Licence: ISC (copy at `third_party/licenses/ISC-coder-websocket.txt`)
 - Copyright: Copyright (c) 2025 Coder
-- Source: https://github.com/coder/websocket (licence file: `LICENSE.txt` at tag v1.8.15)
+- Source: https://github.com/coder/websocket (licence file: `LICENSE.txt` at tag v1.8.16)
 - Note: used by internal/api (the main app already ships it).
 
 ### github.com/go-logr/logr, github.com/go-logr/stdr and github.com/pb33f/ordered-map/v2
@@ -506,10 +506,10 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/buger/jsonparser
 
-- Version: v1.1.2
+- Version: v1.6.1
 - Licence: MIT
 - Copyright: Copyright (c) 2016 Leonid Bugaev
-- Source: https://github.com/buger/jsonparser (licence file: `LICENSE` at tag v1.1.2)
+- Source: https://github.com/buger/jsonparser (licence file: `LICENSE` at tag v1.6.1)
 
 ### github.com/tidwall/gjson, github.com/tidwall/match, github.com/tidwall/pretty and github.com/tidwall/sjson
 
@@ -520,10 +520,10 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/felixge/httpsnoop
 
-- Version: v1.0.4
+- Version: v1.1.0
 - Licence: MIT
 - Copyright: Copyright (c) 2016 Felix Geisendörfer (felix@debuggable.com)
-- Source: https://github.com/felixge/httpsnoop (licence file: `LICENSE.txt` at tag v1.0.4)
+- Source: https://github.com/felixge/httpsnoop (licence file: `LICENSE.txt` at tag v1.1.0)
 - Note: dependency of google.golang.org/genai (via the Google Cloud auth transport).
 
 ### github.com/cespare/xxhash/v2
@@ -543,8 +543,8 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/standard-webhooks/standard-webhooks/libraries
 
-- Version: v0.0.1
+- Version: v1.4.2
 - Licence: MIT
 - Copyright: Copyright (c) 2023 Svix (https://www.svix.com)
-- Source: https://github.com/standard-webhooks/standard-webhooks (licence file: `LICENSE` at tag v0.0.1)
+- Source: https://github.com/standard-webhooks/standard-webhooks (licence file: `LICENSE` at tag v1.4.2)
 - Note: dependency of anthropics/anthropic-sdk-go.

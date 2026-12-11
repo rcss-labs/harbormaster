@@ -42,8 +42,8 @@ if [ "$can_run_only" = 1 ]; then
   docker run --rm --platform "$platform" "$image" version >/dev/null 2>&1
   exit $?
 fi
-# postgres:16.4-alpine pinned by digest
-postgres_image="postgres:16.4-alpine@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c"
+# postgres:16.16-alpine pinned by digest
+postgres_image="postgres:16.16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6"
 suffix="$$-$(date +%s)"
 network="hm-check-net-${suffix}"
 pg_name="hm-check-pg-${suffix}"
