@@ -973,7 +973,9 @@ func TestJob_ALaterAttemptIsNotRunLate(t *testing.T) {
 		"the lease of a long run":            {crashAt: limit - 2*time.Minute, back: limit + 18*time.Minute, timeout: 20 * time.Minute, done: true},
 		"past the lease of a long run":       {crashAt: limit - 2*time.Minute, back: limit + 21*time.Minute + time.Second, timeout: 20 * time.Minute},
 		"an hour dark":                       {crashAt: 45 * time.Minute, back: limit + time.Hour, timeout: time.Minute},
-		"ten days dark":                      {crashAt: 45 * time.Minute, back: 10 * 24 * time.Hour, timeout: time.Minute},
+		// Half a day past that day's own occurrence, which is then recorded as missed. Exactly ten days would land on
+		// it, and the runner could start that day's run before the test stops it.
+		"ten days dark": {crashAt: 45 * time.Minute, back: 10*24*time.Hour + 12*time.Hour, timeout: time.Minute},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newFixture(t)
