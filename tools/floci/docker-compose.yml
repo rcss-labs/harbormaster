@@ -3,7 +3,7 @@
 name: hm-floci
 services:
   floci:
-    image: floci/floci:2.4.0
+    image: floci/floci:2.8.0
     container_name: hm-floci
     environment:
       FLOCI_SERVICES_ECS_MOCK: "true"

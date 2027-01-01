@@ -2,6 +2,7 @@ package openai
 
 import (
 	"context"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"io"
@@ -14,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	sdk "github.com/openai/openai-go/v3"
+	sdk "github.com/openai/openai-go/v4"
 
 	"github.com/rcss-labs/harbormaster/internal/agent/provider"
 )
@@ -37,7 +38,7 @@ func serve(t *testing.T, status int, fixture string, headers map[string]string) 
 		t.Fatal(err)
 	}
 	got := &captured{}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		got.hits.Add(1)
 		got.body, got.auth, got.path = body, r.Header.Get("Authorization"), r.URL.Path
@@ -56,9 +57,18 @@ func serve(t *testing.T, status int, fixture string, headers map[string]string) 
 	return srv, got
 }
 
+// testRoots trusts the certificate that every httptest TLS server presents.
+func testRoots() *x509.CertPool {
+	srv := httptest.NewTLSServer(http.NotFoundHandler())
+	defer srv.Close()
+	roots := x509.NewCertPool()
+	roots.AddCert(srv.Certificate())
+	return roots
+}
+
 func newProvider(t *testing.T, baseURL string) provider.Provider {
 	t.Helper()
-	p, err := New(Config{APIKey: fakeKey, BaseURL: baseURL})
+	p, err := New(Config{APIKey: fakeKey, BaseURL: baseURL, rootCAs: testRoots()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -273,7 +283,7 @@ func TestGenerate_BrokenStream(t *testing.T) {
 
 func TestGenerate_ContextCancelReturnsCtxErr(t *testing.T) {
 	release := make(chan struct{})
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		<-release
 	}))
 	defer srv.Close()
@@ -287,6 +297,17 @@ func TestGenerate_ContextCancelReturnsCtxErr(t *testing.T) {
 	}
 }
 
+// The SDK refuses to send the key over plain HTTP; this must stay so.
+func TestClient_RefusesPlainHTTP(t *testing.T) {
+	var hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { hits.Add(1) }))
+	defer srv.Close()
+	_, err := newProvider(t, srv.URL).Generate(context.Background(), simpleRequest(), nil)
+	if err == nil || hits.Load() != 0 {
+		t.Fatalf("err %v, plain-HTTP server hits %d", err, hits.Load())
+	}
+}
+
 func TestClient_DoesNotFollowRedirects(t *testing.T) {
 	var hits atomic.Int32
 	mux := http.NewServeMux()
@@ -294,7 +315,7 @@ func TestClient_DoesNotFollowRedirects(t *testing.T) {
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/elsewhere", http.StatusTemporaryRedirect)
 	})
-	srv := httptest.NewServer(mux)
+	srv := httptest.NewTLSServer(mux)
 	defer srv.Close()
 	_, err := newProvider(t, srv.URL).Generate(context.Background(), simpleRequest(), nil)
 	if err == nil || hits.Load() != 0 {
@@ -305,9 +326,9 @@ func TestClient_DoesNotFollowRedirects(t *testing.T) {
 // Go's proxy logic bypasses loopback, so the env test below cannot prove the
 // proxy is off; check the transport directly.
 func TestClient_TransportIgnoresProxyEnvironment(t *testing.T) {
-	transport, ok := newHTTPClient().Transport.(*http.Transport)
+	transport, ok := newHTTPClient(nil).Transport.(*http.Transport)
 	if !ok || transport.Proxy != nil {
-		t.Fatalf("transport must have Proxy == nil, got %+v", newHTTPClient().Transport)
+		t.Fatalf("transport must have Proxy == nil, got %+v", newHTTPClient(nil).Transport)
 	}
 }
 
@@ -330,7 +351,7 @@ func TestClient_IgnoresEnvironmentOverrides(t *testing.T) {
 	var seen http.Header
 	srv, _ := serve(t, 200, "text.sse", nil)
 	// Re-wrap to capture headers while still replaying the fixture.
-	capture := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	capture := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Clone()
 		http.Redirect(w, r, srv.URL, http.StatusTemporaryRedirect)
 	}))
@@ -513,7 +534,7 @@ func TestGenerate_ErrorsCarryStatusAndVendorType(t *testing.T) {
 // A response cut off by the content filter is the model's refusal, like the other vendors' refusals.
 func TestGenerate_ContentFilterIsARefusal(t *testing.T) {
 	body := "event: response.incomplete\n" + `data: {"type":"response.incomplete","response":{"id":"resp_1","object":"response","status":"incomplete","incomplete_details":{"reason":"content_filter"},"output":[],"usage":{"input_tokens":20,"output_tokens":3,"total_tokens":23}}}` + "\n\n"
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")
 		_, _ = io.WriteString(w, body)
 	}))

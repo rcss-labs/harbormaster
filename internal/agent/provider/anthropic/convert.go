@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	sdk "github.com/anthropics/anthropic-sdk-go"
+	sdk "github.com/anthropics/anthropic-sdk-go/v2"
 
 	"github.com/rcss-labs/harbormaster/internal/agent/provider"
 )
@@ -70,25 +70,32 @@ func stringList(value any) []string {
 // turns merged, so all results for one assistant turn share one user message.
 func convertMessages(messages []provider.Message) []sdk.MessageParam {
 	var out []sdk.MessageParam
-	add := func(role sdk.MessageParamRole, blocks []sdk.ContentBlockParamUnion) {
+	addUser := func(blocks ...sdk.ContentBlockParamUnion) {
+		if n := len(out); n > 0 && out[n-1].OfUser != nil {
+			out[n-1].OfUser.Content = append(out[n-1].OfUser.Content, blocks...)
+			return
+		}
+		out = append(out, sdk.NewUserMessage(blocks...))
+	}
+	addAssistant := func(blocks []sdk.ContentBlockParamUnion) {
 		if len(blocks) == 0 {
 			return
 		}
-		if n := len(out); n > 0 && out[n-1].Role == role {
-			out[n-1].Content = append(out[n-1].Content, blocks...)
+		if n := len(out); n > 0 && out[n-1].OfAssistant != nil {
+			out[n-1].OfAssistant.Content = append(out[n-1].OfAssistant.Content, blocks...)
 			return
 		}
-		out = append(out, sdk.MessageParam{Role: role, Content: blocks})
+		out = append(out, sdk.NewAssistantMessage(blocks...))
 	}
 	for _, m := range messages {
 		switch m.Role {
 		case provider.RoleUser:
 			if m.Text != "" {
-				add(sdk.MessageParamRoleUser, []sdk.ContentBlockParamUnion{sdk.NewTextBlock(m.Text)})
+				addUser(sdk.NewTextBlock(m.Text))
 			}
 		case provider.RoleAssistant:
 			if blocks, ok := replayFromOpaque(m); ok {
-				add(sdk.MessageParamRoleAssistant, blocks)
+				addAssistant(blocks)
 				continue
 			}
 			var blocks []sdk.ContentBlockParamUnion
@@ -98,9 +105,9 @@ func convertMessages(messages []provider.Message) []sdk.MessageParam {
 			for _, call := range m.ToolCalls {
 				blocks = append(blocks, toolUseBlock(call))
 			}
-			add(sdk.MessageParamRoleAssistant, blocks)
+			addAssistant(blocks)
 		case provider.RoleTool:
-			add(sdk.MessageParamRoleUser, []sdk.ContentBlockParamUnion{sdk.NewToolResultBlock(m.ToolCallID, m.Text, m.IsError)})
+			addUser(sdk.NewToolResultBlock(m.ToolCallID, m.Text, m.IsError))
 		}
 	}
 	return out

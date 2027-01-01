@@ -3,8 +3,8 @@
 # The web and Go stages run on the build host's native platform and cross-compile, so building for
 # another architecture needs no emulation; only the final distroless stage is for the target platform.
 
-# node:26.15.0-alpine3.24
-FROM --platform=$BUILDPLATFORM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS web-build
+# node:26.15.1-alpine3.25
+FROM --platform=$BUILDPLATFORM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS web-build
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -12,8 +12,8 @@ COPY web/ ./
 # vite.config.ts writes to ../internal/web/dist, i.e. /src/internal/web/dist
 RUN npm run build
 
-# golang:1.27.5-alpine3.24
-FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968 AS go-build
+# golang:1.27.5-alpine3.25
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.25@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS go-build
 ARG VERSION=dev
 ARG COMMIT=none
 ARG TARGETARCH
@@ -28,8 +28,8 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} go build -trimpath \
     -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT}" \
     -o /out/harbormaster ./cmd/harbormaster
 
-# gcr.io/distroless/static-debian12:nonroot (no versioned tags; pinned by digest)
-FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+# gcr.io/distroless/static-debian13:nonroot (no versioned tags; pinned by digest)
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 COPY --from=go-build /out/harbormaster /harbormaster
 USER nonroot:nonroot
 ENV HM_LISTEN=:8480

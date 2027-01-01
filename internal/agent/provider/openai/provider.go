@@ -3,6 +3,7 @@ package openai
 
 import (
 	"context"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -10,17 +11,19 @@ import (
 	"strings"
 	"time"
 
-	sdk "github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/responses"
+	sdk "github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/responses"
 
 	"github.com/rcss-labs/harbormaster/internal/agent/provider"
 )
 
-// Config holds what New needs. BaseURL exists for tests; it is empty in
-// production, which pins requests to OpenAI's host.
+// Config holds what New needs. BaseURL and rootCAs exist for tests; they are
+// empty in production, which pins requests to OpenAI's host and the system
+// roots. BaseURL must be https: the SDK sends no credentials over plain HTTP.
 type Config struct {
 	APIKey  string
 	BaseURL string
+	rootCAs *x509.CertPool
 }
 
 type openaiProvider struct {
@@ -32,7 +35,7 @@ func New(cfg Config) (provider.Provider, error) {
 	if cfg.APIKey == "" {
 		return nil, errors.New("openai: API key is required")
 	}
-	svc, err := newResponses(cfg.APIKey, cfg.BaseURL)
+	svc, err := newResponses(cfg.APIKey, cfg.BaseURL, cfg.rootCAs)
 	if err != nil {
 		return nil, errors.New("openai: invalid base URL")
 	}

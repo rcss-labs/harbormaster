@@ -569,12 +569,22 @@ func TestUserMessageFor(t *testing.T) {
 	}
 }
 
-func TestVerify_ResponseIssuerIsOptionalButMustMatchWhenPresent(t *testing.T) {
-	t.Run("absent is accepted", func(t *testing.T) {
+// saml-profiles 4.1.4.2: the Response Issuer may be left out only when the Response is unsigned and its assertion is
+// not encrypted. crewjam enforces this since v0.6.4.
+func TestVerify_ResponseIssuer(t *testing.T) {
+	t.Run("absent is accepted when only the plaintext assertion is signed", func(t *testing.T) {
 		h := newHarness(t)
-		if _, err := h.verify(h.respond(fakeidp.Tamper{OmitResponseIssuer: true})); err != nil {
-			t.Fatalf("response without a Response-level Issuer was refused: %v", err)
+		if _, err := h.verify(h.respond(fakeidp.Tamper{OmitResponseIssuer: true, OmitResponseSignature: true})); err != nil {
+			t.Fatalf("unsigned response without a Response-level Issuer was refused: %v", err)
 		}
+	})
+	t.Run("absent is refused when the response is signed", func(t *testing.T) {
+		h := newHarness(t)
+		h.wantReason(h.respond(fakeidp.Tamper{OmitResponseIssuer: true}), saml.ReasonIssuer)
+	})
+	t.Run("absent is refused when the assertion is encrypted", func(t *testing.T) {
+		h := newHarness(t)
+		h.wantReason(h.respond(fakeidp.Tamper{OmitResponseIssuer: true, OmitResponseSignature: true, EncryptFor: h.active.Cert}), saml.ReasonIssuer)
 	})
 	t.Run("wrong is refused", func(t *testing.T) {
 		h := newHarness(t)

@@ -336,7 +336,7 @@ var testFailureMessages = map[string]string{
 	saml.ReasonAudience:         "The audience does not match the SP entity ID. Check the IdP app's audience setting.",
 	saml.ReasonDestination:      "The destination does not match the ACS URL. Check the IdP app's ACS URL.",
 	saml.ReasonRecipient:        "The recipient does not match the ACS URL. Check the IdP app's ACS URL.",
-	saml.ReasonIssuer:           "The issuer does not match the configured IdP entity ID.",
+	saml.ReasonIssuer:           "The issuer is missing or does not match the configured IdP entity ID.",
 	saml.ReasonExpired:          "The response has expired. Check the clock skew setting and the clocks of both systems.",
 	saml.ReasonNotYetValid:      "The response is not valid yet. Check the clock skew setting and the clocks of both systems.",
 	saml.ReasonNoNameID:         "The response has no NameID.",
