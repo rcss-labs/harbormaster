@@ -255,7 +255,8 @@ func (v *Verifier) idpMetadata() *crewjam.EntityDescriptor {
 //	"`InResponseTo` does not match",
 //	  "SubjectConfirmation one of the possible"   in_response_to
 //	"SubjectConfirmation Recipient"               recipient
-//	"Issuer does not match", "issuer is not"      issuer
+//	"Issuer does not match", "issuer is not",
+//	  "response has no Issuer"                    issuer
 //	"AudienceRestriction"                         audience
 //	"not yet valid"                               not_yet_valid
 //	"expired"                                     expired
@@ -294,7 +295,7 @@ func mapLibraryError(err error) *Error {
 		reason = ReasonInResponseTo
 	case strings.Contains(msg, "SubjectConfirmation Recipient"):
 		reason = ReasonRecipient
-	case strings.Contains(msg, "Issuer does not match"), strings.Contains(msg, "issuer is not"):
+	case strings.Contains(msg, "Issuer does not match"), strings.Contains(msg, "issuer is not"), strings.Contains(msg, "response has no Issuer"):
 		reason = ReasonIssuer
 	case strings.Contains(msg, "AudienceRestriction"):
 		reason = ReasonAudience

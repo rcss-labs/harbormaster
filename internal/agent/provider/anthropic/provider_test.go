@@ -87,8 +87,8 @@ func TestGenerate_TextOnly_StreamsDeltasAndUsage(t *testing.T) {
 	if resp.Usage != (provider.Usage{InputTokens: 25, OutputTokens: 12}) {
 		t.Errorf("usage = %+v", resp.Usage)
 	}
-	if got.path != "/v1/messages" || got.header.Get("X-Api-Key") != testKey {
-		t.Errorf("path %q key header %q", got.path, got.header.Get("X-Api-Key"))
+	if got.path != "/v1/messages" || got.header.Get("Authorization") != "Bearer "+testKey {
+		t.Errorf("path %q authorization header %q", got.path, got.header.Get("Authorization"))
 	}
 	if got.body["model"] != "test-model" || got.body["stream"] != true || got.body["max_tokens"] != float64(512) {
 		t.Errorf("body = %v", got.body)
@@ -366,7 +366,7 @@ func TestClient_IgnoresEnvironmentOverrides(t *testing.T) {
 	var hostileKey atomic.Value
 	evil := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hostile.Add(1)
-		hostileKey.Store(r.Header.Get("X-Api-Key"))
+		hostileKey.Store(r.Header.Get("Authorization"))
 	}))
 	defer evil.Close()
 	for k, v := range map[string]string{
@@ -390,7 +390,7 @@ func TestClient_IgnoresEnvironmentOverrides(t *testing.T) {
 	if hostile.Load() != 0 {
 		t.Fatal("the hostile server received a request")
 	}
-	if got.header.Get("X-Api-Key") != testKey || got.header.Get("Authorization") != "" || got.header.Get("X-Env-Header") != "" {
+	if got.header.Get("Authorization") != "Bearer "+testKey || got.header.Get("X-Api-Key") != "" || got.header.Get("X-Env-Header") != "" {
 		t.Errorf("headers = %v", got.header)
 	}
 
@@ -409,7 +409,7 @@ func TestClient_IgnoresEnvironmentOverrides(t *testing.T) {
 	if _, err := fixed.Generate(context.Background(), simpleRequest(), nil); err != nil {
 		t.Fatal(err)
 	}
-	if seen.URL.Host != "api.anthropic.com" || seen.Header.Get("X-Api-Key") != testKey || seen.Header.Get("X-Env-Header") != "" {
+	if seen.URL.Host != "api.anthropic.com" || seen.Header.Get("Authorization") != "Bearer "+testKey || seen.Header.Get("X-Env-Header") != "" {
 		t.Errorf("request went to %s with headers %v", seen.URL.Host, seen.Header)
 	}
 

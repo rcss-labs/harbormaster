@@ -2,7 +2,7 @@
 
 This page explains the floci harness in `tools/floci`: a local AWS emulator plus Postgres that lets Harbormaster's real AWS code path run against a seeded ECS estate. It is for contributors who need more than the in-memory fake.
 
-floci is an open-source AWS emulator (image `floci/floci:2.4.0`). ECS runs in mock mode, and no Docker socket is mounted, so no task containers start. Both ports bind to loopback.
+floci is an open-source AWS emulator (image `floci/floci:2.8.0`). ECS runs in mock mode, and no Docker socket is mounted, so no task containers start. Both ports bind to loopback.
 
 ## Safety
 

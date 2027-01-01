@@ -226,16 +226,24 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/crewjam/saml
 
-- Version: v0.6.3
+- Version: v0.6.5
 - Licence: BSD-2-Clause
 - Copyright: Copyright (c) 2015, Ross Kinder
-- Source: https://github.com/crewjam/saml (licence file: `LICENSE` at tag v0.6.3)
+- Source: https://github.com/crewjam/saml (licence file: `LICENSE` at tag v0.6.5)
+
+### code.dny.dev/ssrf
+
+- Version: v0.3.0
+- Licence: MIT
+- Copyright: Copyright (c) 2022 Daniele Sluijters
+- Source: https://code.dny.dev/ssrf (licence file: `LICENSE` at tag v0.3.0)
+- Note: dependency of crewjam/saml.
 
 ### github.com/russellhaering/goxmldsig
 
-- Version: v1.6.1
+- Version: v1.6.2
 - Licence: Apache-2.0
-- Source: https://github.com/russellhaering/goxmldsig (licence file: `LICENSE` at tag v1.6.1)
+- Source: https://github.com/russellhaering/goxmldsig (licence file: `LICENSE` at tag v1.6.2)
 
 ### github.com/beevik/etree
 
@@ -266,9 +274,9 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/valkey-io/valkey-go
 
-- Version: v1.0.80
+- Version: v1.0.81
 - Licence: Apache-2.0
-- Source: https://github.com/valkey-io/valkey-go (licence file: `LICENSE` at tag v1.0.80)
+- Source: https://github.com/valkey-io/valkey-go (licence file: `LICENSE` at tag v1.0.81)
 - Note: the client for the optional Valkey or Redis store; imported only by `internal/kv/valkey.go`.
 
 ### github.com/modelcontextprotocol/go-sdk
@@ -313,7 +321,7 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### golang.org/x/oauth2 and golang.org/x/time
 
-- Versions: v0.35.0 and v0.15.0
+- Versions: v0.38.0 and v0.16.0
 - Licence: BSD-3-Clause
 - Copyright: Copyright 2009 The Go Authors.
 - Source: https://go.googlesource.com/oauth2 and https://go.googlesource.com/time (licence file: `LICENSE` at each tag)
@@ -321,41 +329,41 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### Syft
 
-- Version: v1.57.0
+- Version: v1.58.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Anchore, Inc.
-- Source: https://github.com/anchore/syft (licence file: `LICENSE` at tag v1.57.0)
+- Source: https://github.com/anchore/syft (licence file: `LICENSE` at tag v1.58.0)
 - Note: not vendored and not a Go module dependency. The release binary is downloaded at image build time, verified with cosign and its signed checksums, and shipped unmodified at `/usr/local/bin/syft` in the scanner image (`Dockerfile.scanner`). The licence from the verified release tarball is at `/licenses/syft` in the image. The statically linked dependencies of the binary are listed in the project's own release notices.
 
 ### Grype
 
-- Version: v0.121.2
+- Version: v0.124.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Anchore, Inc.
-- Source: https://github.com/anchore/grype (licence file: `LICENSE` at tag v0.121.2)
+- Source: https://github.com/anchore/grype (licence file: `LICENSE` at tag v0.124.0)
 - Note: not vendored and not a Go module dependency. The release binary is downloaded at image build time, verified with cosign and its signed checksums, and shipped unmodified at `/usr/local/bin/grype` in the scanner image (`Dockerfile.scanner`). The licence from the verified release tarball is at `/licenses/grype` in the image. The statically linked dependencies of the binary are listed in the project's own release notices.
 
-### github.com/anthropics/anthropic-sdk-go
+### github.com/anthropics/anthropic-sdk-go/v2
 
-- Version: v1.84.0
+- Version: v2.27.0
 - Licence: MIT
 - Copyright: Copyright 2023 Anthropic, PBC.
-- Source: https://github.com/anthropics/anthropic-sdk-go (licence file: `LICENSE` at tag v1.84.0)
+- Source: https://github.com/anthropics/anthropic-sdk-go (licence file: `LICENSE` at tag v2.27.0)
 - Note: the Anthropic provider of the agent (`internal/agent/provider/anthropic`).
 
-### github.com/openai/openai-go/v3
+### github.com/openai/openai-go/v4
 
-- Version: v3.111.0
+- Version: v4.17.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
-- Source: https://github.com/openai/openai-go (licence file: `LICENSE` at tag v3.111.0)
+- Source: https://github.com/openai/openai-go (licence file: `LICENSE` at tag v4.17.0)
 - Note: the OpenAI provider of the agent (`internal/agent/provider/openai`).
 
 ### google.golang.org/genai
 
-- Version: v1.82.0
+- Version: v1.85.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Copyright 2024 and 2026 Google LLC
-- Source: https://github.com/googleapis/go-genai (licence file: `LICENSE` at tag v1.82.0)
+- Source: https://github.com/googleapis/go-genai (licence file: `LICENSE` at tag v1.85.0)
 - Note: the Google provider of the agent (`internal/agent/provider/google`).
 
 ### github.com/aws/aws-sdk-go-v2 and its sub-modules
@@ -364,34 +372,34 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 - Copyright: Copyright 2015 Amazon.com, Inc. or its affiliates. All Rights Reserved. Copyright 2014-2015 Stripe, Inc. (from the NOTICE, copied at `third_party/licenses/aws-sdk-go-v2-NOTICE.txt`)
 - Source: https://github.com/aws/aws-sdk-go-v2 (licence file: `LICENSE.txt` at each module's tag)
 - Versions:
-  - github.com/aws/aws-sdk-go-v2 v1.48.0
-  - github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.27
-  - github.com/aws/aws-sdk-go-v2/config v1.33.13
-  - github.com/aws/aws-sdk-go-v2/credentials v1.20.13
-  - github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.5
-  - github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.12
-  - github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.12
-  - github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.8
-  - github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.0
-  - github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.23
-  - github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.8
-  - github.com/aws/aws-sdk-go-v2/service/signin v1.12.1
-  - github.com/aws/aws-sdk-go-v2/service/sso v1.39.1
-  - github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.1
-  - github.com/aws/aws-sdk-go-v2/service/sts v1.51.6
+  - github.com/aws/aws-sdk-go-v2 v1.51.5
+  - github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.8.4
+  - github.com/aws/aws-sdk-go-v2/config v1.34.6
+  - github.com/aws/aws-sdk-go-v2/credentials v1.22.6
+  - github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.20
+  - github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.23
+  - github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.23
+  - github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.23
+  - github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.66.6
+  - github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.34
+  - github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.23
+  - github.com/aws/aws-sdk-go-v2/service/signin v1.16.6
+  - github.com/aws/aws-sdk-go-v2/service/sso v1.41.6
+  - github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.6
+  - github.com/aws/aws-sdk-go-v2/service/sts v1.57.6
 - Note: the AWS SDK behind the agent's Bedrock provider (`service/bedrockruntime`) and its credential and endpoint chain.
 
 ### github.com/aws/smithy-go
 
-- Version: v1.29.0
+- Version: v1.34.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. (from the NOTICE, copied at `third_party/licenses/smithy-go-NOTICE.txt`)
-- Source: https://github.com/aws/smithy-go (licence file: `LICENSE` at tag v1.29.0)
+- Source: https://github.com/aws/smithy-go (licence file: `LICENSE` at tag v1.34.0)
 - Note: dependency of the AWS SDK modules above.
 
 ### cloud.google.com/go, cloud.google.com/go/auth and cloud.google.com/go/compute/metadata
 
-- Versions: v0.116.0, v0.18.2 and v0.9.0
+- Versions: v0.123.0, v0.24.8 and v0.10.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Copyright Google LLC
 - Source: https://github.com/googleapis/google-cloud-go (licence file: `LICENSE` at each module's tag)
@@ -399,7 +407,7 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/googleapis/enterprise-certificate-proxy and github.com/google/s2a-go
 
-- Versions: v0.3.11 and v0.1.9
+- Versions: v0.3.26 and v0.1.11
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: s2a-go: Copyright 2021 Google LLC
 - Source: https://github.com/googleapis/enterprise-certificate-proxy and https://github.com/google/s2a-go (licence file: `LICENSE` at each tag)
@@ -415,17 +423,17 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### google.golang.org/genproto/googleapis/rpc
 
-- Version: v0.0.0-20261208174415-ec42e8b014cb
+- Version: v0.0.0-20261221170044-6871568f69e5
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Source: https://github.com/googleapis/go-genproto (licence file: `LICENSE` at the pinned commit)
 - Note: dependency of google.golang.org/grpc.
 
 ### google.golang.org/grpc
 
-- Version: v1.85.1
+- Version: v1.86.0
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Copyright 2014 gRPC authors. (from the NOTICE, copied at `third_party/licenses/grpc-NOTICE.txt`)
-- Source: https://github.com/grpc/grpc-go (licence file: `LICENSE` at tag v1.85.1)
+- Source: https://github.com/grpc/grpc-go (licence file: `LICENSE` at tag v1.86.0)
 - Note: dependency of the Google Cloud modules.
 
 ### google.golang.org/protobuf
@@ -460,7 +468,7 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### golang.org/x/crypto, golang.org/x/net, golang.org/x/sync, golang.org/x/sys and golang.org/x/text
 
-- Versions: v0.59.0, v0.62.0, v0.25.0, v0.50.0 and v0.44.0
+- Versions: v0.62.0, v0.65.0, v0.25.0, v0.51.0 and v0.45.0
 - Licence: BSD-3-Clause
 - Copyright: Copyright 2009 The Go Authors.
 - Source: https://go.googlesource.com (licence file: `LICENSE` at each tag)
@@ -475,15 +483,15 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/coder/websocket
 
-- Version: v1.8.16
+- Version: v1.8.17
 - Licence: ISC (copy at `third_party/licenses/ISC-coder-websocket.txt`)
 - Copyright: Copyright (c) 2025 Coder
-- Source: https://github.com/coder/websocket (licence file: `LICENSE.txt` at tag v1.8.16)
+- Source: https://github.com/coder/websocket (licence file: `LICENSE.txt` at tag v1.8.17)
 - Note: used by internal/api (the main app already ships it).
 
 ### github.com/go-logr/logr, github.com/go-logr/stdr and github.com/pb33f/ordered-map/v2
 
-- Versions: v1.4.4, v1.2.2 and v2.3.1
+- Versions: v1.4.4, v1.2.2 and v2.3.2
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: logr and stdr: Copyright The logr Authors
 - Source: https://github.com/go-logr/logr, https://github.com/go-logr/stdr and https://github.com/pb33f/ordered-map (licence file: `LICENSE` at each tag)
@@ -491,7 +499,7 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### go.opentelemetry.io/otel, go.opentelemetry.io/otel/log, go.opentelemetry.io/otel/metric, go.opentelemetry.io/otel/trace, go.opentelemetry.io/auto/sdk and go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp
 
-- Versions: v1.47.0 (otel, log, metric, trace), v1.2.1 (auto/sdk) and v0.61.0 (otelhttp)
+- Versions: v1.48.0 (otel, log, metric, trace), v1.2.2 (auto/sdk) and v0.73.0 (otelhttp)
 - Licence: Apache-2.0 (Apache License, Version 2.0; the standard text is the copy at `third_party/licenses/session-manager-plugin-APACHE-2.0.txt`, not duplicated)
 - Copyright: Copyright The OpenTelemetry Authors
 - Source: https://github.com/open-telemetry/opentelemetry-go and https://github.com/open-telemetry/opentelemetry-go-contrib (licence file: `LICENSE` at each tag)
@@ -506,14 +514,14 @@ Licences for Go modules and npm packages are in each module's or package's sourc
 
 ### github.com/buger/jsonparser
 
-- Version: v1.6.1
+- Version: v1.8.0
 - Licence: MIT
 - Copyright: Copyright (c) 2016 Leonid Bugaev
-- Source: https://github.com/buger/jsonparser (licence file: `LICENSE` at tag v1.6.1)
+- Source: https://github.com/buger/jsonparser (licence file: `LICENSE` at tag v1.8.0)
 
 ### github.com/tidwall/gjson, github.com/tidwall/match, github.com/tidwall/pretty and github.com/tidwall/sjson
 
-- Versions: v1.20.1, v1.1.1, v1.2.1 and v1.2.5
+- Versions: v1.22.4, v1.2.3, v1.4.0 and v1.2.14
 - Licence: MIT
 - Copyright: Copyright (c) 2016 Josh Baker (gjson, match, sjson); Copyright (c) 2017 Josh Baker (pretty)
 - Source: https://github.com/tidwall/gjson, https://github.com/tidwall/match, https://github.com/tidwall/pretty and https://github.com/tidwall/sjson (licence file: `LICENSE` at each tag)
